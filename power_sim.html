@@ -65,6 +65,13 @@ table.y thead th{border-top:0;color:var(--sub);font-weight:700;font-size:11.5px}
 table.y tr.now td{color:var(--pri);font-weight:800}
 .disc{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:14px}
 @media (max-width:359px){.big{font-size:26px}.row{flex-wrap:wrap;gap:4px;padding:10px 0}.row label{flex:1 1 100%}.field{flex:1 1 auto;max-width:none;margin-left:auto}}
+.gbox{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh);border:1.5px solid var(--pri)}
+.gbox h2{font-size:15px;margin:0 0 6px}
+.gbtns{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.gbtn{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:14px;text-decoration:none;line-height:1.4}
+.gbtn small{display:block;font-size:11.5px;font-weight:600;margin-top:1px;color:rgba(255,255,255,.88)}
+.gbtn.ghost{background:var(--pri2);color:var(--pri3)}
+.gbtn.ghost small{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -171,6 +178,15 @@ table.y tr.now td{color:var(--pri);font-weight:800}
     <tbody></tbody>
   </table>
   <p class="note">산업위기선제대응지역(현재 7곳)은 +1원, 2028년 이후 석탄발전폐지지역은 +1원이 더해집니다. 인하 폭은 4년간 유지되고 2031년 4월에 재조정됩니다.</p>
+</section>
+
+<section class="gbox" id="cbam-field-guide" aria-label="CBAM 계산기와 실무 가이드">
+  <h2>이 전력분 비용, CBAM 전체 계산으로 이어 보기</h2>
+  <p class="note" style="margin:0">품목·물량 전체의 내재배출량과 인증서 수·비용은 CBAM 계산기에서 확인할 수 있습니다. 2026~2034년 비교와 실무 가이드도 함께 열어 두었습니다.</p>
+  <div class="gbtns">
+    <a class="gbtn" href="https://james-tax-quiz-60.web.app/cbam"><span>🧮</span><span>EU CBAM 탄소발자국 간이 계산기<small>품목·물량 → 내재배출량·인증서 수·비용 · 2026~2034</small></span></a>
+    <a class="gbtn ghost" href="https://jamesyoyanote.gumroad.com/l/eu-cbam-2027-field-guide-ko" target="_blank" rel="noopener"><span>📘</span><span>2027 EU CBAM 본시행 대응 실무 가이드<small>$9 · 24쪽 · 표 13개 · 인쇄용 양식 4종 (크몽 15,000원)</small></span></a>
+  </div>
 </section>
 
 <p class="disc">
