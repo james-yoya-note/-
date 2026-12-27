@@ -4,6 +4,7 @@ All notable changes to this repository. The calculators are dated by the law the
 
 ## [Unreleased]
 
+- **2027 industrial regional power tariff + grid emission factor** (`power_region.js`, `power_sim.html`, `power_addon.js`): the 11 regional steps for the 2027-04-01 industrial regional tariff (up to 16.4 원/kWh, 17.4 for coal-phaseout areas from 2028), three consumption-side grid emission factors (0.4173 / 0.4541 / 0.4544 tCO2eq/MWh) and the CBAM electricity certificate estimate. `cbam.html` now mounts the 「지역별 전기요금」 panel below the results; `power_sim.html` is the standalone simulator. 40/40 browser checks pass.
 - **Open Core #2 — `aiextract/`**: a stdlib-only parser and validator for 송품장 (commercial invoice) and 고지서 (bill) text and PDFs, with a CLI, a JSON record schema and an MCP server (`python3 -m aiextract serve`). Twenty-eight validation codes covering units, HS/CN code format, emission-factor range, weight/quantity ratio, line and total arithmetic, dates and the Korean business-number checksum. Constants are parsed out of `cbam.html`, so the two cannot drift silently.
 - `extract.html` (`/extract`): the same parser in the browser — paste a document, get the fields, the findings and the CBAM certificate cost; nothing leaves the page.
 - `aiextract/pdftext.py`: a PDF text extractor that needs no dependencies (FlateDecode, ASCII85, ToUnicode CMaps, 1- and 2-byte font codes); reads the Korean sample PDF in `examples/ai-extract/`.

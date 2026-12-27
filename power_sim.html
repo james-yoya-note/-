@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>산업용 지역요금제 · 전력 배출계수 시뮬레이터 (초안) — 제임스의 세상파일</title>
+<meta name="description" content="2027년 4월 1일 시행 산업용 지역요금제(11개 지역, kWh당 최대 17.4원 인하)와 소비단 전력배출계수로 연간 전기요금 절감액과 CBAM 전력 기인 배출량·인증서 비용을 함께 계산하는 경량 시뮬레이터 초안.">
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1a2233;--sub:#6b7488;--pri:#0f766e;--pri2:#e2f5f2;--pri3:#0b5d56;--ok:#16b364;--no:#f04438;--warn:#b45309;--warnbg:#fff7e6;--line:#e6eaf3;--sh:0 4px 18px rgba(20,60,60,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101619;--card:#182026;--tx:#eceef4;--sub:#9aa8b2;--pri:#3fd0c0;--pri2:#153733;--pri3:#2bb8a9;--ok:#3ddc84;--no:#ff6b6b;--warn:#ffc46b;--warnbg:#2a2416;--line:#243038;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:22px;line-height:1.3;margin:2px 0 6px;letter-spacing:-.02em}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+p{margin:0 0 8px}
+small,.sub{color:var(--sub);font-size:12.5px;font-weight:400}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.hero{padding:20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#0f766e,#0ea5a4);box-shadow:0 10px 24px rgba(15,118,110,.28);margin-bottom:14px}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.88}
+.hero h1{color:#fff}
+.hero p{color:rgba(255,255,255,.92);font-size:13px;margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badges span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1;min-width:0;font-size:14px;font-weight:600}
+.row label small{display:block;font-weight:400;margin-top:1px}
+.row.stack{flex-wrap:wrap}
+.row.stack label{flex:1 1 100%}
+.field{flex:0 0 46%;max-width:220px;min-width:0;display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;justify-content:flex-end}
+.field:focus-within{border-color:var(--pri)}
+.field input,.field select{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;padding:0;outline:none}
+.field select{font-size:13px;font-weight:700;text-align:right}
+.field.wide{flex:1 1 100%;max-width:none;margin-top:4px}
+.field .u{flex:none;font-size:12px;color:var(--sub);font-weight:700}
+.adv{margin-top:4px;border-top:1px solid var(--line);padding-top:2px}
+.adv summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--sub);padding:11px 0 2px;list-style:none;display:flex;align-items:center;gap:6px}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary:after{content:"＋";font-weight:800;margin-left:auto}
+.adv[open] summary:after{content:"－"}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.rcard{padding:18px 16px;border-radius:18px;margin-bottom:12px;background:var(--card);box-shadow:var(--sh)}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.tag{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--pri2);color:var(--pri)}
+.big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.big small{font-size:15px;font-weight:800;color:var(--sub);letter-spacing:0}
+.shortfall{margin-top:10px;padding:11px 13px;border-radius:13px;font-size:13.5px;font-weight:700;background:var(--warnbg);color:var(--warn)}
+.shortfall.ok{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+.shortfall.info{background:var(--bg);color:var(--tx);font-weight:600}
+.lines{margin-top:6px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.line:first-child{border-top:0}
+.line span:first-child{color:var(--sub);font-weight:600;min-width:0}
+.line b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.line.total b{color:var(--pri);font-size:15px}
+.note{margin:10px 0 0;padding:11px 13px;border-radius:13px;background:var(--bg);font-size:12.5px;color:var(--sub);line-height:1.55}
+.note b{color:var(--tx)}
+table.y{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.y th,table.y td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+table.y th:first-child,table.y td:first-child{text-align:left;font-weight:700}
+table.y thead th{border-top:0;color:var(--sub);font-weight:700;font-size:11.5px}
+table.y tr.now td{color:var(--pri);font-weight:800}
+.disc{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:14px}
+@media (max-width:359px){.big{font-size:26px}.row{flex-wrap:wrap;gap:4px;padding:10px 0}.row label{flex:1 1 100%}.field{flex:1 1 auto;max-width:none;margin-left:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header class="hero">
+  <div class="eyebrow">제임스의 세상파일 · 오픈소스 계산기 확장 초안</div>
+  <h1>산업용 지역요금제 ·<br>전력 배출계수 시뮬레이터</h1>
+  <p>2027년 4월 1일 시행되는 산업용 지역요금제(11개 지역, kWh당 최대 17.4원 인하)로 내 사업장 전기요금이 얼마나 줄고, 그 전력이 만드는 배출량과 CBAM 인증서 비용이 얼마인지 함께 계산합니다.</p>
+  <div class="badges"><span>2027.4.1 시행</span><span>11개 지역</span><span>최대 17.4원/kWh</span><span>배출계수 0.4173</span><span>CBAM 연계</span></div>
+</header>
+
+<section class="card" aria-label="입력">
+  <h2>사업장 조건</h2>
+  <div class="row stack">
+    <label for="where">지역<small id="whereNote">11개 지역 단계 또는 대표 시군구</small></label>
+    <div class="field wide"><select id="where"></select></div>
+  </div>
+  <p class="hint" id="whereCode">—</p>
+  <div class="row">
+    <label for="kwh">연간 전력 사용량<small>사업장 전체 또는 수출용 물량 기준</small></label>
+    <div class="field"><input id="kwh" inputmode="numeric" value="1,000,000"><span class="u">kWh</span></div>
+  </div>
+  <div class="row">
+    <label for="year">적용 연도<small>2028년부터 석탄발전폐지지역 +1원</small></label>
+    <div class="field"><select id="year"><option value="2027">2027년 (4월 시행)</option><option value="2028">2028년 이후</option></select></div>
+  </div>
+  <div class="row stack">
+    <label for="efSelect">소비단 전력배출계수<small>공식 지역별 계수는 없음 — 전국 계수 + 가정</small></label>
+    <div class="field wide"><select id="efSelect"></select></div>
+  </div>
+  <div class="row" id="efCustomRow" style="display:none">
+    <label for="efCustom">지역 배출계수 직접 입력<small>tCO2eq/MWh</small></label>
+    <div class="field"><input id="efCustom" inputmode="decimal" value="0.4173"><span class="u">t/MWh</span></div>
+  </div>
+  <div class="row stack">
+    <label for="scen">지역 배출계수 시나리오<small>지역 차등은 공식 값이 아니라 가정입니다</small></label>
+    <div class="field wide"><select id="scen"></select></div>
+  </div>
+
+  <details class="adv" id="cbamBox">
+    <summary>CBAM 연계 — 수출 품목의 전력 기인 배출 계산</summary>
+    <div class="row">
+      <label for="exportTons">연간 EU 수출 물량<small>0이면 CBAM 항목은 생략</small></label>
+      <div class="field"><input id="exportTons" inputmode="numeric" value="1,000"><span class="u">톤</span></div>
+    </div>
+    <div class="row">
+      <label for="kwhPerTon">톤당 전력 사용량<small>공정에서 그 품목 1톤에 들어간 전력</small></label>
+      <div class="field"><input id="kwhPerTon" inputmode="numeric" value="500"><span class="u">kWh/t</span></div>
+    </div>
+    <div class="row">
+      <label for="certPrice">CBAM 인증서 가격<small>2026년 3분기 공식가 €82.32</small></label>
+      <div class="field"><input id="certPrice" inputmode="decimal" value="82.32"><span class="u">€/t</span></div>
+    </div>
+    <div class="row">
+      <label for="fx">환율<small>매매기준율, 참고용</small></label>
+      <div class="field"><input id="fx" inputmode="numeric" value="1,434"><span class="u">원/€</span></div>
+    </div>
+    <div class="row">
+      <label for="cbamYear">CBAM 수입 연도<small>무상할당 계수가 다릅니다</small></label>
+      <div class="field"><select id="cbamYear"></select></div>
+    </div>
+    <p class="hint">CBAM의 전력 간접배출은 품목·기본값에 따라 이미 총배출량에 포함돼 있을 수 있습니다. 이 패널은 "전력분만 떼어 본 참고값"입니다.</p>
+  </details>
+  <p class="hint">입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산됩니다.</p>
+</section>
+
+<section class="rcard" id="result" aria-live="polite">
+  <div class="rhead"><h2 style="margin:0">연간 전기요금 절감액</h2><span class="tag" id="cutTag">—</span></div>
+  <div class="big" id="saveBig">—</div>
+  <small id="saveSub">—</small>
+  <div class="shortfall info" id="saveNote">—</div>
+</section>
+
+<section class="rcard">
+  <h2>요금·배출 한눈에</h2>
+  <div class="lines">
+    <div class="line"><span>제도 시행 후 평균 단가</span><b id="unitAfter">—</b></div>
+    <div class="line"><span>시행 전 연간 요금 (181.9원 기준)</span><b id="billBefore">—</b></div>
+    <div class="line total"><span>시행 후 연간 요금</span><b id="billAfter">—</b></div>
+    <div class="line"><span>전력 기인 배출량 <small id="efLine">—</small></span><b id="tco2">—</b></div>
+    <div class="line"><span>4년 누적 절감 (2031년 재조정 전까지)</span><b id="save4y">—</b></div>
+  </div>
+  <p class="note" id="calcNote">—</p>
+</section>
+
+<section class="rcard" id="cbamCard">
+  <h2>CBAM 전력분 — 인증서 비용과 절감</h2>
+  <div class="lines">
+    <div class="line"><span>수출 물량의 전력 사용량</span><b id="cbamKwh">—</b></div>
+    <div class="line"><span>전력 기인 배출량 (tCO2e)</span><b id="cbamTco2">—</b></div>
+    <div class="line"><span>무상할당 계수 적용 인증서</span><b id="cbamCerts">—</b></div>
+    <div class="line"><span>인증서 비용 (전력분)</span><b id="cbamCost">—</b></div>
+    <div class="line"><span>지역요금제 절감 (수출 물량분)</span><b id="cbamSave">—</b></div>
+    <div class="line total"><span>톤당 순부담 (인증서 − 절감)</span><b id="cbamNet">—</b></div>
+  </div>
+  <p class="note" id="cbamNote">—</p>
+</section>
+
+<section class="rcard">
+  <h2>11개 지역 단계 — kWh당 인하 폭</h2>
+  <table class="y" id="levelTable">
+    <thead><tr><th>단계</th><th>광역권</th><th>인하</th><th>비고</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">산업위기선제대응지역(현재 7곳)은 +1원, 2028년 이후 석탄발전폐지지역은 +1원이 더해집니다. 인하 폭은 4년간 유지되고 2031년 4월에 재조정됩니다.</p>
+</section>
+
+<p class="disc">
+  ※ 참고용 추정입니다. 요금은 기후에너지환경부 「산업용 지역요금제 추진계획」(2026-12-22 국무회의 보고, 2027-04-01 시행)과 같은 날 보도자료·보도 내용을 바탕으로 했습니다.
+  11개 단계의 인하 폭은 공표된 구간값(수도권 남부 0~1.0 · 수도권 북부 4.4~7.4 · 중부 9.5~13.5 · 남부 12.4~16.4원)에서 광역권 기저와 지방우대 4단계를 역산한 정리값이며, 개별 시군구 배정은 원문 배정표를 확인하세요.
+  전력배출계수는 기후에너지환경부 소비단 계수 0.4173 tCO2eq/MWh(2023년, 2025-12-18 공표)와 온실가스종합정보센터 0.4541(2020~2022년 평균), 배출권거래제 4기 고정값 0.4544를 씁니다. 공식 "지역별" 전력배출계수는 고시돼 있지 않아 ×0.85·×1.15는 가정입니다.
+  CBAM 무상할당 계수는 지침 2003/87/EC 제10a조(1a) 기준(2027년 0.950)이고, 인증서 가격·환율은 입력값입니다.
+  제임스의 세상파일 · 제도와 숫자를 풀어 쓰는 생활경제.
+</p>
+</div>
+
+<script type="module">
+import { POLICY, REGION_LEVELS, CITIES, GRID_EF, EF_SCENARIOS, CBAM_FACTOR, cutFor, simulate } from './power_region.js';
+
+const $ = (id) => document.getElementById(id);
+const state = { levelId: 'G5', special: null, fromYear: 2027, cityKey: null, kwh: 1000000, year: 2027,
+  efId: 'mcee2023', efCustom: 0.4173, scen: 'national',
+  exportTons: 1000, kwhPerTon: 500, certPrice: 82.32, fx: 1434, cbamYear: 2027 };
+
+const parseNum = (s) => { const v = String(s).replace(/[^\d.]/g, ''); return (v === '' || v === '.') ? NaN : parseFloat(v); };
+const comma = (n) => Math.round(n).toLocaleString('ko-KR');
+function won(n){ const v = Math.round(n); if (!isFinite(v)) return '—'; if (v === 0) return '0원';
+  if (Math.abs(v) < 1000000) return (v < 0 ? '−' : '') + comma(Math.abs(v)) + '원';
+  const eok = Math.floor(Math.abs(v) / 1e8), man = Math.round((Math.abs(v) % 1e8) / 1e4); const s = v < 0 ? '−' : '';
+  if (eok > 0 && man > 0) return s + eok + '억 ' + comma(man) + '만원';
+  if (eok > 0) return s + eok + '억원'; return s + comma(man) + '만원'; }
+const t = (n, d = 1) => isFinite(n) ? (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('ko-KR') : n.toLocaleString('ko-KR', { maximumFractionDigits: d })) : '—';
+const eur = (n) => isFinite(n) ? '€' + n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2 }) : '—';
+
+function fillSelects(){
+  const w = $('where');
+  const g1 = document.createElement('optgroup'); g1.label = '11개 지역 단계';
+  REGION_LEVELS.forEach(r => { const o = document.createElement('option'); o.value = 'L:' + r.id;
+    o.textContent = `${r.id} · ${r.zone} — ${r.cut.toFixed(1)}원`; g1.appendChild(o); });
+  w.appendChild(g1);
+  const g2 = document.createElement('optgroup'); g2.label = '대표 시군구 예시 (보도에 이름이 오른 곳)';
+  CITIES.forEach(c => { const o = document.createElement('option'); o.value = 'C:' + c.key;
+    o.textContent = `${c.name} — ${c.note}`; g2.appendChild(o); });
+  w.appendChild(g2);
+  w.value = 'C:haenam';
+  const e = $('efSelect');
+  GRID_EF.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = `${x.value} — ${x.label}`; e.appendChild(o); });
+  const oC = document.createElement('option'); oC.value = 'custom'; oC.textContent = '직접 입력'; e.appendChild(oC);
+  e.value = state.efId;
+  const s = $('scen');
+  EF_SCENARIOS.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.label; s.appendChild(o); });
+  s.value = state.scen;
+  const cy = $('cbamYear');
+  for (let y = 2027; y <= 2034; y++) { const o = document.createElement('option'); o.value = String(y);
+    o.textContent = `${y}년 (무상할당 ${(CBAM_FACTOR[y] * 100).toFixed(1)}%)`; cy.appendChild(o); }
+  cy.value = String(state.cbamYear);
+}
+
+function syncWhereNote(){
+  if (state.cityKey) {
+    const c = CITIES.find(x => x.key === state.cityKey);
+    $('whereCode').textContent = `${c.name} · ${c.note} · 단계 ${c.levelId}${c.special ? ' + 추가 1원(' + (c.special === 'industrialCrisis' ? '산업위기' : '석탄폐지 2028~') + ')' : ''}`;
+  } else {
+    const lv = REGION_LEVELS.find(r => r.id === state.levelId);
+    $('whereCode').textContent = `${lv.zone} ${lv.id} · 송전·자립도 ${lv.base.toFixed(1)}원 + 지방우대 ${lv.pref.toFixed(0)}원 = ${lv.cut.toFixed(1)}원/kWh · ${lv.note}`;
+  }
+}
+
+function render(){
+  const efProfile = GRID_EF.find(x => x.id === state.efId);
+  const efBase = state.efId === 'custom' ? state.efCustom : (efProfile ? efProfile.value : GRID_EF[0].value);
+  const scen = EF_SCENARIOS.find(x => x.id === state.scen) || EF_SCENARIOS[0];
+  const res = simulate({ kwh: state.kwh, levelId: state.levelId, special: state.special, fromYear: state.fromYear,
+    year: state.year, ef: efBase, efMult: scen.mult, exportTons: state.exportTons, kwhPerTon: state.kwhPerTon,
+    cbamYear: state.cbamYear, certPrice: state.certPrice, fx: state.fx });
+  const p = res.power, e = res.emissions;
+
+  $('cutTag').textContent = p.cut <= 0 ? '0원/kWh (현행 유지)' : `−${p.cut.toFixed(1)}원/kWh`;
+  $('saveBig').innerHTML = won(p.annualSaving) + ' <small>연간</small>';
+  $('saveSub').textContent = `평균 단가 ${p.priceBefore.toFixed(1)}원 → ${p.priceAfter.toFixed(1)}원 · 인하율 ${(p.savingRate * 100).toFixed(1)}% · ${comma(state.kwh)}kWh 기준`;
+  $('saveNote').innerHTML = p.cut <= 0
+    ? '이 지역은 현행 요금이 유지됩니다(인하 0원).'
+    : `kWh당 <b>${p.cut.toFixed(1)}원</b> 인하 · 월평균 약 <b>${won(p.annualSaving / 12)}</b> 절감입니다.`;
+
+  $('unitAfter').textContent = p.priceAfter.toFixed(1) + '원/kWh';
+  $('billBefore').textContent = won(p.billBefore);
+  $('billAfter').textContent = won(p.billAfter);
+  $('efLine').textContent = `(${efBase.toFixed(4)} × ${scen.mult.toFixed(2)})`;
+  $('tco2').textContent = t(e.tco2) + ' tCO2e';
+  $('save4y').textContent = won(p.annualSaving * 4);
+  $('calcNote').innerHTML = `전력 1kWh의 인하 폭은 ${p.cut.toFixed(1)}원이고, 전력배출계수는 ${e.ef.toFixed(4)} tCO2eq/MWh로 계산했습니다. `
+    + (state.scen === 'national' ? '시나리오는 전국 평균(×1.00)입니다.' : `시나리오 <b>${scen.label}</b>는 공식 지역 계수가 아니라 가정입니다.`)
+    + ' 2031년 4월 재조정 전까지 4년간 같은 인하 폭이 유지된다고 단순 가정했습니다.';
+
+  const cb = res.cbam;
+  if (cb) {
+    $('cbamCard').style.display = '';
+    $('cbamKwh').textContent = comma(cb.elecKwh) + ' kWh';
+    $('cbamTco2').textContent = t(cb.tco2) + ' tCO2e';
+    $('cbamCerts').textContent = t(cb.certs) + '장 (' + cb.factor.toFixed(3) + ')';
+    $('cbamCost').textContent = won(cb.costKrw) + ' (' + eur(cb.costEur) + ')';
+    $('cbamSave').textContent = '−' + won(cb.powerSavingKrw) + ' (톤당 ' + won(cb.perTonSavingKrw) + ')';
+    $('cbamNet').textContent = won(cb.netPerTonKrw) + ' /톤';
+    $('cbamNote').innerHTML = `수출 ${comma(cb.exportTons)}톤 × 톤당 ${comma(cb.kwhPerTon)}kWh = ${comma(cb.elecKwh)}kWh의 전력 기인 배출량입니다. `
+      + `무상할당 계수 ${cb.factor.toFixed(3)}을 곱한 인증서 ${t(cb.certs)}장, 인증서 가격 €${state.certPrice}(환율 ${comma(state.fx)}원) 기준. `
+      + `지역요금제 절감이 인증서 비용의 ${(cb.costEur > 0 ? cb.powerSavingKrw / cb.costKrw * 100 : 0).toFixed(1)}%를 상쇄합니다. 전력분만 떼어 본 참고값입니다.`;
+  } else {
+    $('cbamCard').style.display = 'none';
+  }
+}
+
+function fillTable(){
+  const tb = $('levelTable').querySelector('tbody');
+  tb.innerHTML = REGION_LEVELS.map(r => `<tr><td>${r.id}</td><td>${r.zone}</td><td>${r.cut === 0 ? '0원' : '−' + r.cut.toFixed(1) + '원'}</td><td style="white-space:normal;text-align:left;color:var(--sub)">${r.note}</td></tr>`).join('');
+}
+
+function bindNum(id, key, opt = {}){
+  const el = $(id);
+  el.addEventListener('input', () => {
+    let n = parseNum(el.value); if (isNaN(n)) n = 0;
+    if (opt.min !== undefined) n = Math.max(opt.min, n);
+    if (opt.max !== undefined) n = Math.min(opt.max, n);
+    state[key] = n; render();
+  });
+  el.addEventListener('blur', () => { const n = parseNum(el.value); if (isNaN(n)) { el.value = ''; return; }
+    el.value = opt.decimal ? String(n) : comma(n); render(); });
+}
+
+function init(){
+  fillSelects(); fillTable();
+  $('where').addEventListener('change', (ev) => {
+    const v = ev.target.value;
+    if (v.startsWith('C:')) { const c = CITIES.find(x => x.key === v.slice(2)); state.cityKey = c.key; state.levelId = c.levelId; state.special = c.special; state.fromYear = c.fromYear; }
+    else { state.cityKey = null; state.levelId = v.slice(2); state.special = null; state.fromYear = 2027; }
+    syncWhereNote(); render();
+  });
+  $('year').addEventListener('change', (ev) => { state.year = parseInt(ev.target.value, 10); render(); });
+  $('efSelect').addEventListener('change', (ev) => { state.efId = ev.target.value;
+    $('efCustomRow').style.display = state.efId === 'custom' ? '' : 'none'; render(); });
+  $('scen').addEventListener('change', (ev) => { state.scen = ev.target.value; render(); });
+  $('cbamYear').addEventListener('change', (ev) => { state.cbamYear = parseInt(ev.target.value, 10); render(); });
+  bindNum('kwh', 'kwh'); bindNum('efCustom', 'efCustom', { decimal: true, min: 0, max: 2 });
+  bindNum('exportTons', 'exportTons'); bindNum('kwhPerTon', 'kwhPerTon');
+  bindNum('certPrice', 'certPrice', { decimal: true }); bindNum('fx', 'fx');
+  syncWhereNote(); render();
+  window.__powerReady = true;   // QC/테스트용
+  window.__powerState = state;
+}
+init();
+</script>
+</body>
+</html>
